@@ -27,7 +27,6 @@ data class DolbySettings(
     val currentProfile: Int = 0,
     val bassEnhancerEnabled: Boolean = false,
     val volumeLevelerEnabled: Boolean = false,
-    val volumeLevelerAmount: Int = 7,
     val bandMode: BandMode = BandMode.TEN_BAND
 )
 
@@ -42,12 +41,7 @@ data class ProfileSettings(
     val bassLevel: Int = 0,
     val midLevel: Int = 0,
     val trebleLevel: Int = 0,
-    val bassCurve: Int = 0,
-    val subBassLevel: Int = 0,
-    val midBassLevel: Int = 0,
-    val upperBassLevel: Int = 0,
-    /** Tuning Lab values keyed by raw DAP param ID (only HAL-supported IDs). */
-    val labParams: Map<Int, Int> = emptyMap()
+    val bassCurve: Int = 0
 )
 
 data class EqualizerPreset(
@@ -63,47 +57,13 @@ data class BandGain(
     val gain: Int = 0
 )
 
-enum class AudioDeviceCategory {
-    SPEAKER,
-    WIRED,
-    BLUETOOTH,
-    USB,
-    OTHER
-}
-
-data class ActiveAudioDevice(
-    val name: String,
-    val category: AudioDeviceCategory
-) {
-    val isOnSpeaker: Boolean
-        get() = category == AudioDeviceCategory.SPEAKER
-
-    companion object {
-        val Unknown = ActiveAudioDevice("Unknown", AudioDeviceCategory.OTHER)
-    }
-}
-
-/**
- * One user-meaningful connected sink for the output picker.
- * [key] matches DeviceStateManager.deviceKey so selection can round-trip
- * back to the underlying AudioDeviceInfo. [isActive] reflects the current
- * MediaRouter live-audio route, not the DSP priority pick.
- */
-data class OutputDevice(
-    val key: String,
-    val name: String,
-    val category: AudioDeviceCategory,
-    val isActive: Boolean
-)
-
 sealed class DolbyUiState {
     object Loading : DolbyUiState()
     data class Success(
         val settings: DolbySettings,
         val profileSettings: ProfileSettings,
         val currentPresetName: String,
-        val isOnSpeaker: Boolean,
-        val activeAudioDevice: ActiveAudioDevice
+        val isOnSpeaker: Boolean
     ) : DolbyUiState()
     data class Error(val message: String) : DolbyUiState()
 }

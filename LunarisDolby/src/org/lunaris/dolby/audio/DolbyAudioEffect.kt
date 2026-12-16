@@ -83,35 +83,6 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
     fun getDapParameterInt(param: DsParam, profile: Int = this.profile): Int =
         getDapParameter(param, profile)[0]
 
-    /**
-     * Read-only probe of an arbitrary DAP parameter ID (for IDs with no
-     * [DsParam] entry, e.g. 106/107/109/112). Throws when the HAL rejects
-     * the ID — callers must treat failure as "unsupported".
-     */
-    fun getRawDapParameter(paramId: Int, profile: Int = this.profile): Int {
-        DolbyConstants.dlog(TAG, "getRawDapParameter: profile=$profile paramId=$paramId")
-        val buf = ByteArray((1 + 2) * 4)
-        val p = (paramId shl 16) + (profile shl 8) + EFFECT_PARAM_GET_PROFILE_PARAMETER
-        checkStatus(getParameter(p, buf))
-        return byteArrayToInt32Array(buf, 1)[0]
-    }
-
-    /**
-     * Write path for arbitrary DAP parameter IDs (Tuning Lab). Same wire
-     * format as [setDapParameter]. Throws when the HAL rejects the ID —
-     * callers must catch and treat failure as "unsupported".
-     */
-    fun setRawDapParameter(paramId: Int, value: Int, profile: Int = this.profile) {
-        DolbyConstants.dlog(TAG, "setRawDapParameter: profile=$profile paramId=$paramId value=$value")
-        val buf = ByteArray((1 + 4) * 4)
-        int32ToByteArray(EFFECT_PARAM_SET_PROFILE_PARAMETER, buf, 0)
-        int32ToByteArray(2, buf, 4)
-        int32ToByteArray(profile, buf, 8)
-        int32ToByteArray(paramId, buf, 12)
-        int32ToByteArray(value, buf, 16)
-        checkStatus(setParameter(EFFECT_PARAM_CPDP_VALUES, buf))
-    }
-
     companion object {
         private const val TAG = "DolbyAudioEffect"
         private val EFFECT_TYPE_DAP = UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa")
